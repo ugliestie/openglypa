@@ -14,20 +14,32 @@ async def generate_demotivator(chat_id: int, image: BinaryIO) -> bytes:
     """Генерация демотиватора
 
     Args:
-            chat_id (int): id группового чата
-            image (bytes): изображение, которое будет в демотиваторе
+        chat_id (int): id группового чата
+        image (bytes): изображение, которое будет в демотиваторе
 
     Returns:
-            bytes: готовый демотиватор
+        bytes: готовый демотиватор
     """
 
-    img = Image.new("RGB", (1280, 1024), color="black")
-    img_border = Image.new("RGB", (1060, 720), color="#000000")
-    border = ImageOps.expand(img_border, border=2, fill="#ffffff")
-    user_img = Image.open(image).convert("RGBA").resize((1050, 710))
-    (width, _height) = user_img.size
-    img.paste(border, (111, 96))
-    img.paste(user_img, (118, 103))
+    user_img = Image.open(image).convert("RGBA")
+    user_img = ImageOps.cover(user_img, (1050, 710))
+    user_img = ImageOps.expand(user_img, border=10, fill="#000000")
+    user_img = ImageOps.expand(user_img, border=2, fill="#ffffff")
+
+    (width_u, height_u) = user_img.size
+
+    img = Image.new("RGB", (width_u + 220, height_u + 318), color="black")
+
+    (width, height) = img.size
+    center_x, center_y = (width / 2), (height / 2)
+
+    user_img_x = center_x - (width_u / 2)
+    user_img_y = center_y - (height_u / 2)
+
+    img.paste(
+        user_img, (int(user_img_x), int(user_img_y - ((height - height_u) / 2 - 110)))
+    )
+
     drawer = ImageDraw.Draw(img)
 
     font_name = "./utils/resources/fonts/timesnewroman.ttf"
@@ -39,7 +51,7 @@ async def generate_demotivator(chat_id: int, image: BinaryIO) -> bytes:
     font_1 = ImageFont.truetype(font=font_name, size=top_size, encoding="UTF-8")
     text_width = font_1.getlength(text[0])
 
-    while text_width >= (width + 250) - 20:
+    while text_width >= width_u:
         font_1 = ImageFont.truetype(font=font_name, size=top_size, encoding="UTF-8")
         text_width = font_1.getlength(text[0])
         top_size -= 1
@@ -47,7 +59,10 @@ async def generate_demotivator(chat_id: int, image: BinaryIO) -> bytes:
     font_2 = ImageFont.truetype(font=font_name, size=bottom_size, encoding="UTF-8")
     text_width = font_2.getlength(text[1])
 
-    while text_width >= (width + 250) - 20:
+    if top_size != 80:
+        bottom_size = top_size - 30
+
+    while text_width >= width_u:
         font_2 = ImageFont.truetype(font=font_name, size=bottom_size, encoding="UTF-8")
         text_width = font_2.getlength(text[1])
         bottom_size -= 1
@@ -55,8 +70,15 @@ async def generate_demotivator(chat_id: int, image: BinaryIO) -> bytes:
     size_1 = drawer.textlength(text[0], font=font_1)
     size_2 = drawer.textlength(text[1], font=font_2)
 
-    drawer.text(((1280 - size_1) / 2, 840), text[0], fill="white", font=font_1)
-    drawer.text(((1280 - size_2) / 2, 930), text[1], fill="white", font=font_2)
+    drawer.text(
+        ((width - size_1) / 2, height_u + 125), text[0], fill="white", font=font_1
+    )
+    drawer.text(
+        ((width - size_2) / 2, height_u + 125 + top_size + 10),
+        text[1],
+        fill="white",
+        font=font_2,
+    )
 
     byte_io = BytesIO()
     byte_io.name = "image.jpg"
@@ -67,16 +89,16 @@ async def generate_demotivator(chat_id: int, image: BinaryIO) -> bytes:
     return byte_io.read()
 
 
-async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-return-type]
+async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-implicit-return]
     """Генерация мема
 
     Args:
-            chat_id (int): id группового чата
+        chat_id (int): id группового чата
 
     Returns:
-            bytes: готовый мем
+        bytes: готовый мем
     """
-    select = random.randint(1, 23)
+    select = random.randint(1, 24)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -1093,6 +1115,29 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         byte_io.name = "image.png"
 
         img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 24:
+        img = Image.open("./utils/resources/templates/24.jpg")
+        image_width, image_height = img.size
+        aspect_ratio = image_height / image_width
+        new_h = 436
+        new_w = int(new_h * aspect_ratio)
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((new_w, new_h))
+        )
+
+        img.paste(img_paste, (int(-(new_w - image_width) / 2), 0))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        img.show()
         byte_io.seek(0)
 
         return byte_io.read()
