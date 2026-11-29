@@ -1282,8 +1282,8 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
 
         img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((118, 118))
 
-        img.paste(circlefy(img_paste_1), (28, 106), mask=img_paste_1)
-        img.paste(circlefy(img_paste_2), (26, 354), mask=img_paste_2)
+        img.paste(circlefy(img_paste_1), (28, 105), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (26, 353), mask=img_paste_2)
 
         byte_io = BytesIO()
         byte_io.name = "image.png"
