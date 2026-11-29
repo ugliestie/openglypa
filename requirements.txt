@@ -12,3 +12,4 @@ aiofiles
 pkld
 pre-commit
 cachetools
+telethon

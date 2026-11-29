@@ -5,6 +5,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
+from utils.telethon_methods import get_chat_members_images
 from utils.text import generate_sentence, generate_sentences
 
 
@@ -98,7 +99,7 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
     Returns:
         bytes: готовый мем
     """
-    select = random.randint(1, 24)
+    select = random.randint(1, 32)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -1141,3 +1142,163 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         byte_io.seek(0)
 
         return byte_io.read()
+
+    if select == 25:
+        img = Image.open("./utils/resources/templates/25.png")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((472, 349))
+        )
+
+        img.paste(img_paste, (9, 208))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 26:
+        img = Image.open("./utils/resources/templates/26.png")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((712, 511))
+        )
+
+        img.paste(img_paste, (30, 271))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 27:
+        img = Image.new("RGBA", (481, 485), color="black")
+        temp = Image.open("./utils/resources/templates/27.png").convert("RGBA")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((473, 247))
+        )
+
+        img.paste(img_paste, (2, 115))
+        img.paste(temp, mask=temp)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 28:
+        img = Image.open("./utils/resources/templates/28.png")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((260, 171))
+        )
+
+        img.paste(img_paste, (243, 316))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 29:
+        img = Image.open("./utils/resources/templates/29.jpg").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 2)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((470, 470))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((470, 470))
+
+        img.paste(circlefy(img_paste_1), (98, 530), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (651, 530), mask=img_paste_2)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 30:
+        img = Image.open("./utils/resources/templates/30.jpg")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((736, 437))
+        )
+
+        img.paste(img_paste, (0, 111))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 31:
+        img = Image.open("./utils/resources/templates/31.jpg")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((736, 396))
+        )
+
+        img.paste(img_paste, (0, 0))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 32:
+        img = Image.open("./utils/resources/templates/32.jpg").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 2)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((118, 118))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((118, 118))
+
+        img.paste(circlefy(img_paste_1), (28, 106), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (26, 354), mask=img_paste_2)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+
+def circlefy(image: Image.Image) -> Image.Image:
+    (width, _height) = image.size
+
+    mask = Image.new(mode="L", size=(width, width), color=0)
+    draw = ImageDraw.Draw(mask)
+    draw.circle(xy=(width / 2, width / 2), radius=width / 2, fill=255)
+    image.putalpha(mask)
+    return image
