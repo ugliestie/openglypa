@@ -144,7 +144,11 @@ async def write_stickers(chat_id: int, file_id: str):
     async with aiofiles.open(
         f"chats/{chat_id}/stickers.txt", "a", encoding="utf-8"
     ) as f:
-        await f.write(file_id + ",")
+        try:
+            if file_id not in await read_stickers(chat_id):
+                await f.write(file_id + ",")
+        except:
+            await f.write(file_id + ",")
 
 
 async def write_animations(chat_id: int, file_id: str) -> None:
@@ -157,7 +161,11 @@ async def write_animations(chat_id: int, file_id: str) -> None:
     if not os.path.exists(f"chats/{chat_id}"):
         os.mkdir(f"chats/{chat_id}")
     async with aiofiles.open(f"chats/{chat_id}/gifs.txt", "a", encoding="utf-8") as f:
-        await f.write(file_id + ",")
+        try:
+            if file_id not in await read_animations(chat_id):
+                await f.write(file_id + ",")
+        except:
+            await f.write(file_id + ",")
 
 
 async def read_words(chat_id: int) -> list[str]:
