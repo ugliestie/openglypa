@@ -13,13 +13,11 @@ jobs:
 
       - name: Линт
         id: check
-        run: ruff check --fix
-        continue-on-error: true
+        run: ruff check --fix || true
 
       - name: Форматирование
         id: format
-        run: ruff format
-        continue-on-error: true
+        run: ruff format || true
 
       - name: Коммит
         id: commit
