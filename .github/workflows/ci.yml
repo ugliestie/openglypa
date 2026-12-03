@@ -9,16 +9,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v10.4.2
-
-      - name: Форматирование
-        id: format
-        run: uv run ruff format
-        continue-on-error: true
+      - uses: astral-sh/ruff-action@v4.1.0
 
       - name: Линт
         id: check
-        run: uv run ruff --fix
+        run: ruff check --fix
+        continue-on-error: true
+
+      - name: Форматирование
+        id: format
+        run: ruff format
         continue-on-error: true
 
       - name: Коммит
