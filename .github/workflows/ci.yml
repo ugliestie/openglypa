@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: astral-sh/ruff-action@v4.1.0
+        continue-on-error: true
 
       - name: Линт
         id: check
