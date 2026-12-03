@@ -8,6 +8,7 @@ import logging
 import os
 import shutil
 
+import aiofiles
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from pkld import pkld
@@ -22,27 +23,28 @@ def last_file():
     return open("CHANGELOG.md", "rt").readlines()
 
 
-def get_changes() -> str:
-    new_file = open("CHANGELOG.md", "rt").readlines()
+async def get_changes() -> str:
+    async with aiofiles.open("CHANGELOG.md", encoding="utf-8") as f:
+        new_file = await f.readlines()
 
-    d = difflib.Differ()
-    diffs = d.compare(last_file(), new_file)
+        d = difflib.Differ()
+        diffs = d.compare(last_file(), new_file)
 
-    s = ""
+        s = ""
 
-    for line in diffs:
-        code = line[:2]
-        if code == "+ ":
-            s += line[2:].strip() + "\n"
+        for line in diffs:
+            code = line[:2]
+            if code == "+ ":
+                s += line[2:].strip() + "\n"
 
-    last_file.clear()
-    last_file()
+        last_file.clear()
+        last_file()
 
-    return s.replace("\\n", "\n")
+        return s.replace("\\n", "\n")
 
 
 async def update_broadcast(bot: Bot) -> None:
-    changes = get_changes()
+    changes = await get_changes()
     if changes != "":
         chats = [
             int(n)

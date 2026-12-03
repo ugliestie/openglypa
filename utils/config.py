@@ -12,7 +12,7 @@ if TOKEN == "None" or TOKEN == "":
     sys.exit(1)
 
 try:
-    API_ID: int = int(os.getenv("API_ID"))
+    API_ID: int = int(os.getenv("API_ID"))  # ty: ignore[invalid-argument-type]
     if API_ID == 0:
         raise TypeError
 except TypeError:
