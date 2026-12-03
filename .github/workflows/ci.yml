@@ -3,22 +3,24 @@ name: CI
 on: push
 
 jobs:
-  ruff:
+  lint:
+    name: Линт
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv
+
       - name: Форматирование
         id: format
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: "format"
+        run: uv run ruff format
         continue-on-error: true
-      - name: Проверка
+
+      - name: Линт
         id: check
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: "check --fix"
+        run: uv run ruff --fix
         continue-on-error: true
+
       - name: Коммит
         id: commit
         run: |
@@ -29,8 +31,12 @@ jobs:
             git commit -m "chore: линтинг и форматирование"
             git push
           else
-            echo "No changes to commit."
+            echo "Нет изменений для коммита"
           fi
+  notification:
+    name: Уведомление о коммите
+    runs-on: ubuntu-latest
+    steps:
       - name: Уведомление о коммите
         uses: proDreams/actions-telegram-notifier@main
         if: always()
