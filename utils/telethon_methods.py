@@ -22,7 +22,10 @@ async def get_chat_members_images(chat_id: int, count: int) -> list[BytesIO]:
             ):
                 chat_members.append(full.full_user.id)
         images = []
-        choices = random.sample(chat_members, k=count)
+        if len(chat_members) > count:
+            choices = random.sample(chat_members, k=count)
+        else:
+            choices = random.choices(chat_members, k=count)
         for user_id in choices:
             images.append(
                 BytesIO(

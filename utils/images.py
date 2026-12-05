@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
 from utils.telethon_methods import get_chat_members_images
-from utils.text import generate_sentence, generate_sentences
+from utils.text import generate_sentence, generate_sentences, generate_word
 
 
 # Для демотиваторов использовался код библиотеки simpledemotivators
@@ -99,7 +99,7 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
     Returns:
         bytes: готовый мем
     """
-    select = random.randint(1, 32)
+    select = random.randint(1, 37)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -196,7 +196,6 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
             )
             y_text += line_height
 
-        y_text = 650
         lines = textwrap.wrap(text[2], width=28)
         if len(lines) != 1:
             y_text = 685
@@ -1289,6 +1288,122 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         byte_io.name = "image.png"
 
         img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 33:
+        img = Image.open("./utils/resources/templates/33.jpg").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 3)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((169, 169))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((169, 169))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((169, 169))
+
+        img.paste(circlefy(img_paste_1), (54, 232), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (280, 232), mask=img_paste_2)
+        img.paste(circlefy(img_paste_3), (509, 232), mask=img_paste_3)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 34:
+        img = Image.open("./utils/resources/templates/34.jpg")
+
+        imgs = await get_chat_members_images(chat_id, 1)
+
+        img_paste = Image.open(imgs[0]).resize((383, 525))
+
+        img.paste(img_paste)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 35:
+        img = Image.open("./utils/resources/templates/35.jpg")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((1100, 786))
+        )
+
+        img.paste(img_paste, (0, 294))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 36:
+        img = Image.open("./utils/resources/templates/36.jpg")
+        img_paste_1 = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((490, 286))
+        )
+        img_paste_2 = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((490, 286))
+        )
+
+        img.paste(img_paste_1, (92, 320))
+        img.paste(img_paste_2, (665, 320))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 37:
+        img = Image.open("./utils/resources/templates/37.jpg")
+
+        drawer = ImageDraw.Draw(img)
+        image_width = img.size[0]
+        text = (
+            "Nooo don't kill yourself your so " + await generate_word(chat_id) + " aha"
+        )
+
+        img_fraction = 0.9
+        fontsize = 1
+
+        font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+        while font.getlength(text) < img_fraction * image_width:
+            fontsize += 1
+            font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+
+        y_text = 632
+        line_width = font.getbbox(text)[2]
+        drawer.text(
+            (((image_width - line_width) / 2), y_text), text, fill="white", font=font
+        )
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
         byte_io.seek(0)
 
         return byte_io.read()
