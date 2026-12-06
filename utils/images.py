@@ -5,7 +5,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
-from utils.telethon_methods import get_chat_members_images
+from utils.telethon_methods import get_chat_members_images, get_chat_profile_picture
 from utils.text import generate_sentence, generate_sentences, generate_word
 
 
@@ -99,7 +99,7 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
     Returns:
         bytes: готовый мем
     """
-    select = random.randint(1, 37)
+    select = random.randint(1, 39)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -588,14 +588,19 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         return byte_io.read()
 
     if select == 12:
-        img = Image.open("./utils/resources/templates/12.jpg")
+        img = Image.open("./utils/resources/templates/12.jpg").convert("RGBA")
 
-        img_paste_0 = (
-            Image.open(await random_image(chat_id=chat_id, bot=bot))
-            .convert("RGBA")
-            .resize((210, 53))
-        )
-        img.paste(img_paste_0, (146, 30))
+        pfp = await get_chat_profile_picture(chat_id=chat_id)
+
+        if pfp is None:
+            img_paste_0 = (
+                (await profile_photo_fallback(chat_id, bot))
+                .convert("RGBA")
+                .resize((107, 107))
+            )
+        else:
+            img_paste_0 = Image.open(pfp).convert("RGBA").resize((107, 107))
+        img.paste(circlefy(img_paste_0), (210, 6))
 
         img_paste_1 = (
             Image.open(await random_image(chat_id=chat_id, bot=bot))
@@ -661,9 +666,9 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img.paste(img_paste_9, (438, 579))
 
         byte_io = BytesIO()
-        byte_io.name = "image.jpg"
+        byte_io.name = "image.png"
 
-        img.save(byte_io, "JPEG")
+        img.save(byte_io, "PNG")
         byte_io.seek(0)
 
         return byte_io.read()
@@ -1408,8 +1413,126 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
 
         return byte_io.read()
 
+    if select == 38:
+        img = Image.open("./utils/resources/templates/38.png").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 7)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((94, 94))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((94, 94))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((94, 94))
+
+        img_paste_4 = Image.open(imgs[3]).convert("RGBA").resize((94, 94))
+
+        img_paste_5 = Image.open(imgs[4]).convert("RGBA").resize((94, 94))
+
+        img_paste_6 = Image.open(imgs[5]).convert("RGBA").resize((94, 94))
+
+        img_paste_7 = Image.open(imgs[6]).convert("RGBA").resize((94, 94))
+
+        img.paste(circlefy(img_paste_1), (24, 11), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (24, 128), mask=img_paste_2)
+        img.paste(circlefy(img_paste_3), (24, 244), mask=img_paste_3)
+        img.paste(circlefy(img_paste_4), (24, 360), mask=img_paste_4)
+        img.paste(circlefy(img_paste_5), (24, 476), mask=img_paste_5)
+        img.paste(circlefy(img_paste_6), (24, 592), mask=img_paste_6)
+        img.paste(circlefy(img_paste_7), (24, 708), mask=img_paste_7)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 39:
+        img = Image.open("./utils/resources/templates/39.jpg").convert("RGBA")
+
+        pfp = await get_chat_profile_picture(chat_id=chat_id)
+
+        if pfp is None:
+            img_paste_0 = (
+                (await profile_photo_fallback(chat_id, bot))
+                .convert("RGBA")
+                .resize((107, 107))
+            )
+        else:
+            img_paste_0 = Image.open(pfp).convert("RGBA").resize((107, 107))
+        img.paste(circlefy(img_paste_0), (210, 6))
+
+        imgs = await get_chat_members_images(chat_id, 8)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_1), (25, 116))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_2), (201, 116))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_3), (385, 116))
+
+        img_paste_4 = Image.open(imgs[3]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_4), (575, 116))
+
+        img_paste_5 = Image.open(imgs[4]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_5), (25, 312))
+
+        img_paste_6 = Image.open(imgs[5]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_6), (201, 312))
+
+        img_paste_7 = Image.open(imgs[6]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_7), (385, 312))
+
+        img_paste_8 = Image.open(imgs[7]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_8), (575, 312))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+
+async def profile_photo_fallback(chat_id: int, bot: Bot) -> Image.Image:
+    """Сгенерировать аватарку для чата, у которого нет собственной
+
+    Args:
+        chat_id (int): id чата
+        bot (Bot): инстанс бота
+
+    Returns:
+        Image.Image: аватарка из фона и первых букв первых двух слов чата
+    """
+    letters = [
+        sample[0].upper()
+        for sample in (await bot.get_chat(chat_id)).title.split()[:2]  # ty: ignore[missing-union-attribute]
+    ]
+    title = "".join(letters)
+    W, H = (300, 300)
+    font = ImageFont.truetype(
+        font="./utils/resources/fonts/roboto.ttf", size=120, encoding="UTF-8"
+    )
+
+    im = Image.new("RGBA", (W, H), "#ee9eb3")
+    draw = ImageDraw.Draw(im)
+    draw.text((W / 2, H / 2), title, font=font, anchor="mm")
+    return im
+
 
 def circlefy(image: Image.Image) -> Image.Image:
+    """Обрезать изображение в круг с прозрачным фоном
+
+    Args:
+        image (Image.Image): изображение
+
+    Returns:
+        Image.Image: обрезанное изображение
+    """
     (width, _height) = image.size
 
     mask = Image.new(mode="L", size=(width, width), color=0)

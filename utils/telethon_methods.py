@@ -40,5 +40,21 @@ async def get_chat_members_images(chat_id: int, count: int) -> list[BytesIO]:
         return images
 
 
+async def get_chat_profile_picture(chat_id: int) -> BytesIO | None:
+    await client.start(bot_token=TOKEN)  # ty: ignore[invalid-await]
+    async with client:
+        image = await client.download_profile_photo(
+            chat_id,
+            download_big=False,
+            file=bytes,  # ty: ignore[invalid-argument-type]
+        )
+        if image is None:
+            return None
+        else:
+            image = BytesIO(image)  # ty: ignore[invalid-argument-type]
+        await client.disconnect()
+        return image
+
+
 if __name__ == "__main__":
     asyncio.run(get_chat_members_images(-1002297238614, 1))
