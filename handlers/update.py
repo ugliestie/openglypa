@@ -11,6 +11,7 @@ import shutil
 import aiofiles
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
+from aiogram.types import LinkPreviewOptions
 from pkld import pkld
 
 from database.requests import delete_group
@@ -55,8 +56,10 @@ async def update_broadcast(bot: Bot) -> None:
             try:
                 await bot.send_message(
                     chat_id,
-                    text="Бот обновился!\nВот, что нового было добавлено или исправлено:\n\n"
-                    + changes,
+                    text="<b>Бот обновился! <tg-emoji emoji-id='5197442707751996058'>🆗</tg-emoji></b>\nВот, что нового было добавлено или исправлено:\n\n"
+                    + changes
+                    + """\n<i>Если вы видите это сообщение, то в вашем чате находится инстанс сообщества. Узнайте <a href="https://t.me/openglypa/7">больше</a> об этом и <a href="https://github.com/ugliestie/openglypa">поднимите свой</a>, чтобы ни от кого не зависеть.</i>""",
+                    link_preview_options=LinkPreviewOptions(is_disabled=True),
                 )
             except TelegramForbiddenError as e:
                 if "the group chat was deleted" in str(e):

@@ -78,7 +78,9 @@ async def cmd_help(message: Message):
         """<code>h j s</code> - настройки бота\n"""
         """<code>h j del</code> - удалить изображение/стикер из базы данных бота\n"""
         """<code>h j stats</code> - статистика базы данных чата\n"""
-        """<code>h j h</code> - эта справка</blockquote>\n\n""" + state,
+        """<code>h j h</code> - эта справка</blockquote>\n\n"""
+        + state
+        + """\n\n<i>Если вы видите это сообщение, то в вашем чате находится инстанс сообщества. Узнайте <a href="https://t.me/openglypa/7">больше</a> об этом и <a href="https://github.com/ugliestie/openglypa">поднимите свой</a>, чтобы ни от кого не зависеть.</i>""",
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
 
