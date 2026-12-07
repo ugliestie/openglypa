@@ -54,38 +54,49 @@ def kb_settings_generate_types_commands(settings):
     inline_kb_list = [
         [
             InlineKeyboardButton(
-                text=f"Текст | {marker(settings[0])}",
+                text=f"Текст | {marker(settings['text'])}",
                 callback_data="type_commands_text",
             ),
             InlineKeyboardButton(
-                text=f"Топор 1+ | {marker(settings[1])}",
+                text=f"Топор 1+ | {marker(settings['topor'])}",
                 callback_data="type_commands_topor",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Демотиваторы | {marker(settings[2])}",
+                text=f"Демотиваторы | {marker(settings['demotivators'])}",
                 callback_data="type_commands_demotivators",
             ),
             InlineKeyboardButton(
-                text=f"Мемы | {marker(settings[3])}",
+                text=f"Мемы | {marker(settings['memes'])}",
                 callback_data="type_commands_memes",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Опросы | {marker(settings[4])}",
+                text=f"Опросы | {marker(settings['polls'])}",
                 callback_data="type_commands_polls",
             ),
             InlineKeyboardButton(
-                text=f"Хм... | {marker(settings[5])}", callback_data="type_commands_hm"
+                text=f"Хм... | {marker(settings['hm'])}",
+                callback_data="type_commands_hm",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Картинки с Safebooru | {marker(settings[6])}",
+                text=f"Затопить | {marker(settings['drown'])}",
+                callback_data="type_commands_drown",
+            ),
+            InlineKeyboardButton(
+                text=f"Взорвать | {marker(settings['nuke'])}",
+                callback_data="type_commands_nuke",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=f"Картинки с Safebooru | {marker(settings['booru'])}",
                 callback_data="type_commands_booru",
-            )
+            ),
         ],
         [InlineKeyboardButton(text="◀️ Назад", callback_data="generate_types")],
     ]
@@ -96,41 +107,41 @@ def kb_settings_generate_types_automatic(settings):
     inline_kb_list = [
         [
             InlineKeyboardButton(
-                text=f"Текст | {marker(settings[0])}",
+                text=f"Текст | {marker(settings['text'])}",
                 callback_data="type_automatic_text",
             ),
             InlineKeyboardButton(
-                text=f"Топор 1+ | {marker(settings[1])}",
+                text=f"Топор 1+ | {marker(settings['topor'])}",
                 callback_data="type_automatic_topor",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Демотиваторы | {marker(settings[2])}",
+                text=f"Демотиваторы | {marker(settings['demotivators'])}",
                 callback_data="type_automatic_demotivators",
             ),
             InlineKeyboardButton(
-                text=f"Мемы | {marker(settings[3])}",
+                text=f"Мемы | {marker(settings['memes'])}",
                 callback_data="type_automatic_memes",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Опросы | {marker(settings[4])}",
+                text=f"Опросы | {marker(settings['polls'])}",
                 callback_data="type_automatic_polls",
             ),
             InlineKeyboardButton(
-                text=f"Реакции | {marker(settings[5])}",
+                text=f"Реакции | {marker(settings['reactions'])}",
                 callback_data="type_automatic_reactions",
             ),
         ],
         [
             InlineKeyboardButton(
-                text=f"Стикеры | {marker(settings[6])}",
+                text=f"Стикеры | {marker(settings['stickers'])}",
                 callback_data="type_automatic_stickers",
             ),
             InlineKeyboardButton(
-                text=f"Гифки | {marker(settings[7])}",
+                text=f"Гифки | {marker(settings['animations'])}",
                 callback_data="type_automatic_animations",
             ),
         ],

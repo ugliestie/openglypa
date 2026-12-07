@@ -1540,3 +1540,31 @@ def circlefy(image: Image.Image) -> Image.Image:
     draw.circle(xy=(width / 2, width / 2), radius=width / 2, fill=255)
     image.putalpha(mask)
     return image
+
+
+async def generate_drown(image: BinaryIO) -> bytes:
+    """Утопить изображение
+
+    Args:
+        image (BinaryIO): изображение
+
+    Returns:
+        bytes: утопленное изображением
+    """
+
+    im = Image.open(image)
+    image_width, image_height = im.size
+
+    drown = ImageOps.fit(
+        Image.open("./utils/resources/templates/drown.png"), (image_width, image_height)
+    )
+
+    im.paste(drown, drown)
+
+    byte_io = BytesIO()
+    byte_io.name = "image.png"
+
+    im.save(byte_io, "PNG")
+    byte_io.seek(0)
+
+    return byte_io.read()
