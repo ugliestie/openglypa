@@ -107,7 +107,7 @@ async def handle_single(message: Message):
                     logger.warning(
                         f"Ошибка при автоматической генерации Топор 1+: {e!s}"
                     )
-            elif choice == "demotivator":
+            elif choice == "demotivators":
                 try:
                     demotivator = await generate_demotivator(
                         message.chat.id,
