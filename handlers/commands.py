@@ -667,8 +667,8 @@ async def generate_reply(message: Message):
         if yn == 7:
             await message.reply("Спокойным волнам на реке понравилось. Всё сбудется")
         if yn == 8:
-            await message.answer_sticker(
-                sticker="CAACAgIAAxkBAAEpAsFp--224lYB9gthIp4I36sDAAHjH5cAAiWPAAKHTklKtLyM8h5_QgE7BA"
+            await message.reply_sticker(
+                "CAACAgIAAxkBAAEpAsFp--224lYB9gthIp4I36sDAAHjH5cAAiWPAAKHTklKtLyM8h5_QgE7BA"
             )
         if yn == 9:
             await message.reply("ДА ДАВАЙ УРА ДА УРААААААА")
