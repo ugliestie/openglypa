@@ -1,8 +1,9 @@
+import math
 import random
 import textwrap
 from io import BytesIO
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
 from utils.telethon_methods import get_chat_members_images, get_chat_profile_picture
@@ -1558,6 +1559,19 @@ async def generate_drown(image: BinaryIO) -> bytes:
     drown = ImageOps.fit(
         Image.open("./utils/resources/templates/drown.png"), (image_width, image_height)
     )
+
+    # Искривление адаптировано с
+    # https://github.com/noelleleigh/glitch_me/blob/master/glitch_me/effects.py
+
+    mag = 25
+    freq = 1
+
+    for ypos in range(im.size[1]):
+        box = (0, ypos, im.size[0], ypos + 1)
+        line = im.crop(box)
+        offset = int(mag * math.sin(2 * math.pi * freq * (ypos / im.size[1])))
+        line = ImageChops.offset(line, offset, 0)
+        im.paste(line, box=box)
 
     im.paste(drown, drown)
 

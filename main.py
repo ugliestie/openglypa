@@ -32,7 +32,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def get_repo_state(kind: str = "") -> str:
+def get_repo_state(kind: str | None = None) -> str:
     """Получение текущего репозиторияиз под которого запущен бот
 
     Args:
@@ -60,12 +60,12 @@ def get_repo_state(kind: str = "") -> str:
         branch = subprocess.check_output(
             ["git", "branch", "--show-current"], text=True
         ).strip()
-        if kind != "console":
-            message = f"""Выполняется из <a href="{url}/commit/{commit}">{repo_name}@{branch}-{commit[:7]}</a>"""
+        if kind == "console":
+            message = f"""Выполняется из {repo_name}@{branch}-{commit[:7]}"""
             if local_changes:
                 message += " с изменениями"
         else:
-            message = f"""Выполняется из {repo_name}@{branch}-{commit[:7]}"""
+            message = f"""Выполняется из <a href="{url}/commit/{commit}">{repo_name}@{branch}-{commit[:7]}</a>"""
             if local_changes:
                 message += " с изменениями"
         return message
