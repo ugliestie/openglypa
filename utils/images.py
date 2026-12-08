@@ -6,7 +6,11 @@ from io import BytesIO
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
-from utils.telethon_methods import get_chat_members_images, get_chat_profile_picture
+from utils.telethon_methods import (
+    get_chat_members_images,
+    get_chat_members_names,
+    get_chat_profile_picture,
+)
 from utils.text import generate_sentence, generate_sentences, generate_word
 
 
@@ -100,7 +104,7 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
     Returns:
         bytes: готовый мем
     """
-    select = random.randint(1, 39)
+    select = random.randint(1, 40)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -678,17 +682,22 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img = Image.open("./utils/resources/templates/13.jpg")
 
         drawer = ImageDraw.Draw(img)
-        font = ImageFont.truetype(
-            "./utils/resources/fonts/impact.ttf", 50, encoding="UTF-8"
-        )
-        image_width = img.size[0]
         text = await generate_sentence(chat_id=chat_id)
 
-        y_text = 20
-        line_width = font.getbbox(text)[2]
-        drawer.text(
-            (((image_width - line_width) / 2), y_text), text, fill="black", font=font
-        )
+        fontsize = 50
+
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+        while (
+            font.getbbox(text)[3] - font.getbbox(text)[1] > 105
+            or font.getlength(text) > 980
+        ):
+            fontsize -= 1
+            font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        drawer.text((500, 55), text, fill="black", font=font, anchor="mm")
 
         byte_io = BytesIO()
         byte_io.name = "image.jpg"
@@ -702,20 +711,19 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img = Image.open("./utils/resources/templates/14.png")
 
         drawer = ImageDraw.Draw(img)
-        font = ImageFont.truetype(
-            "./utils/resources/fonts/impact.ttf", 20, encoding="UTF-8"
-        )
-        image_width = img.size[0]
         text = await generate_sentence(chat_id=chat_id, size=1)
 
-        y_text = 55
-        line_width = font.getbbox(text)[2]
-        drawer.text(
-            (((image_width - line_width) / 2) + 58, y_text),
-            text,
-            fill="black",
-            font=font,
-        )
+        fontsize = 20
+
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+        while font.getlength(text) > 160:
+            fontsize -= 1
+            font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        drawer.text((330, 70), text, fill="black", font=font, anchor="mm")
 
         byte_io = BytesIO()
         byte_io.name = "image.png"
@@ -1498,6 +1506,37 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
 
         return byte_io.read()
 
+    if select == 40:
+        img = Image.open("./utils/resources/templates/40.jpg")
+        user = (await get_chat_members_names(chat_id, 1))[0]
+
+        font = ImageFont.truetype(
+            "./utils/resources/fonts/roboto.ttf", 22, encoding="UTF-8"
+        )
+
+        text_size = font.getbbox(user)
+        bubble = Image.new("RGBA", (int(text_size[2] + 50), int(text_size[3] + 50)))
+        drawer = ImageDraw.Draw(bubble)
+        drawer.rounded_rectangle(
+            ((0, 0), (int(text_size[2] + 50), int(text_size[3] + 50))),
+            int((text_size[3] + 50) / 2),
+            fill="#262626",
+        )
+
+        (W, H) = bubble.size
+
+        drawer.text((W / 2, H / 2), user, fill="white", font=font, anchor="mm")
+
+        img.paste(bubble, (100, 661), bubble)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
 
 async def profile_photo_fallback(chat_id: int, bot: Bot) -> Image.Image:
     """Сгенерировать аватарку для чата, у которого нет собственной
@@ -1514,7 +1553,9 @@ async def profile_photo_fallback(chat_id: int, bot: Bot) -> Image.Image:
         for sample in (await bot.get_chat(chat_id)).title.split()[:2]  # ty: ignore[missing-union-attribute]
     ]
     title = "".join(letters)
+
     W, H = (300, 300)
+
     font = ImageFont.truetype(
         font="./utils/resources/fonts/roboto.ttf", size=120, encoding="UTF-8"
     )
@@ -1563,13 +1604,10 @@ async def generate_drown(image: BinaryIO) -> bytes:
     # Искривление адаптировано с
     # https://github.com/noelleleigh/glitch_me/blob/master/glitch_me/effects.py
 
-    mag = 25
-    freq = 1
-
     for ypos in range(im.size[1]):
         box = (0, ypos, im.size[0], ypos + 1)
         line = im.crop(box)
-        offset = int(mag * math.sin(2 * math.pi * freq * (ypos / im.size[1])))
+        offset = int(25 * math.sin(2 * math.pi * (ypos / im.size[1])))
         line = ImageChops.offset(line, offset, 0)
         im.paste(line, box=box)
 
