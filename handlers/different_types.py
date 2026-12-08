@@ -16,7 +16,7 @@ router = Router()
 link_pattern = re.compile(
     r"http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*(),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
 )
-commands_pattern = re.compile(r"h j [a-z] [a-z]+|h j [a-z] \d+\Z")
+commands_pattern = re.compile(r"h j [a-z]+ ?(?:([a-z]+)|(\d+))?")
 
 
 class CantDownloadFileException(Exception):
@@ -78,13 +78,19 @@ async def handle_single(message: Message):
             os.mkdir(f"chats/{message.chat.id}")
 
         generation = await get_automatic_generations(message.chat.id)
-        set_generations = [i for i in range(1, 9) if generation[i] == 1]
-        if set_generations and generation[0] != 100 and chance_hit(generation[0]):
+        set_generations = [
+            i[0] for i in list(generation.items())[1:] if generation.get(i[0]) == True
+        ]
+        if (
+            set_generations
+            and generation["lazyness"] != 100
+            and chance_hit(generation["lazyness"])
+        ):
             choice = random.choice(set_generations)
-            if choice == 1:
+            if choice == "text":
                 gen_message = await generate_sentence(message.chat.id, size=2)
                 await message.answer(gen_message)
-            elif choice == 2:
+            elif choice == "topor":
                 try:
                     topor = await generate_topor(
                         message.chat.id,
@@ -101,7 +107,7 @@ async def handle_single(message: Message):
                     logger.warning(
                         f"Ошибка при автоматической генерации Топор 1+: {e!s}"
                     )
-            elif choice == 3:
+            elif choice == "demotivators":
                 try:
                     demotivator = await generate_demotivator(
                         message.chat.id,
@@ -117,7 +123,7 @@ async def handle_single(message: Message):
                     logger.warning(
                         f"Ошибка при автоматической генерации демотиватора: {e!s}"
                     )
-            elif choice == 4:
+            elif choice == "memes":
                 try:
                     meme = await generate_meme(message.chat.id, message.bot)
                     await message.answer_photo(
@@ -128,7 +134,7 @@ async def handle_single(message: Message):
                         await handle_rights(message, "automatic", "memes")
                 except Exception as e:
                     logger.warning(f"Ошибка при автоматической генерации мема: {e!s}")
-            elif choice == 5:
+            elif choice == "polls":
                 try:
                     await message.answer_poll(
                         question=await generate_sentence(message.chat.id),
@@ -143,7 +149,7 @@ async def handle_single(message: Message):
                         await handle_rights(message, "automatic", "polls")
                 except Exception as e:
                     logger.warning(f"Ошибка при автоматической генераwии опроса: {e!s}")
-            elif choice == 6:
+            elif choice == "reactions":
                 try:
                     set_reactions = [
                         "❤",
@@ -229,7 +235,7 @@ async def handle_single(message: Message):
                     logger.warning(
                         f"Ошибка при автоматическом проставлении реакции: {e!s}"
                     )
-            elif choice == 7:
+            elif choice == "stickers":
                 try:
                     sticker = random.choice(await read_stickers(message.chat.id))
                     await message.answer_sticker(sticker=sticker)
@@ -242,7 +248,7 @@ async def handle_single(message: Message):
                     logger.warning(
                         f"Ошибка при автоматической генерации стикера: {e!s}"
                     )
-            elif choice == 8:
+            elif choice == "animations":
                 try:
                     animation = random.choice(await read_animations(message.chat.id))
                     await message.answer_animation(animation=animation)

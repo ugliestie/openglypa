@@ -33,6 +33,10 @@ class CantDownloadFileException(Exception):
     pass
 
 
+class ImageNotFound(Exception):
+    pass
+
+
 async def is_message_admin(message: Message, user_id: int) -> bool:
     if message.bot is None:
         raise NoBot
@@ -74,11 +78,15 @@ async def cmd_help(message: Message):
         """<code>h j t</code> - генерация Топор 1+ сообщения\n"""
         """<code>h j d</code> - генерация демотиватора\n"""
         """<code>h j m</code> - генерация мема из случайного шаблона\n"""
-        """<code>h j booru [теги через пробел]</code> - рандомная картинка из Safebooru по тегам\n"""
+        """<code>h j drown</code> в ответ на изображение - утопить изображение\n"""
+        """<code>h j nuke</code> в ответ на изображение - взорвать изображение\n"""
+        """<code>h j booru</code> [теги через пробел] - рандомная картинка из Safebooru по тегам\n"""
         """<code>h j s</code> - настройки бота\n"""
         """<code>h j del</code> - удалить изображение/стикер из базы данных бота\n"""
         """<code>h j stats</code> - статистика базы данных чата\n"""
-        """<code>h j h</code> - эта справка</blockquote>\n\n""" + state,
+        """<code>h j h</code> - эта справка</blockquote>\n\n"""
+        + state
+        + """\n\n<i>Если вы видите это сообщение, то в вашем чате находится инстанс сообщества. Узнайте <a href="https://t.me/openglypa/7">больше</a> об этом и <a href="https://github.com/ugliestie/openglypa">поднимите свой</a>, чтобы ни от кого не зависеть.</i>""",
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
 
@@ -91,7 +99,7 @@ async def force_generate(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[0] == 1
+        and (await get_commands_settings(message.chat.id))["text"] == 1
     ):
         chars_count = None
         start = None
@@ -126,8 +134,7 @@ async def force_generate(message: Message):
                     start=start,
                 )
             )
-        except NoSamples as e:
-            logger.warning(str(e))
+        except NoSamples:
             await message.reply(
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Я не могу найти выражения, из которых можно что-то сгенерировать. Наверное, я не знаю слов, пообщайтесь, чтобы это исправить!"
             )
@@ -142,7 +149,8 @@ async def force_generate(message: Message):
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Я не могу ничего придумать... Либо я знаю мало слов, или надо попробовать ещё раз"
             )
             return
-        except Exception:
+        except Exception as e:
+            logger.error(f"Ошибка при вызове h j g: {type(e).__name__} - {e!s}")
             await message.reply(
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я ничего не придума"
             )
@@ -160,7 +168,7 @@ async def generate_topor_message(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[1] == 1
+        and (await get_commands_settings(message.chat.id))["topor"] == 1
     ):
         try:
             text = None
@@ -205,7 +213,7 @@ async def generate_topor_message(message: Message):
             )
             return
         except Exception as e:
-            logger.error(f"Ошибка при вызове h j t: {e!s}")
+            logger.error(f"Ошибка при вызове h j t: {type(e).__name__} - {e!s}")
             await message.reply(
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я ничего не придума"
             )
@@ -223,7 +231,7 @@ async def generate_demotivator_message(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[2] == 1
+        and (await get_commands_settings(message.chat.id))["demotivators"] == 1
     ):
         try:
             await message.bot.send_chat_action(
@@ -235,7 +243,7 @@ async def generate_demotivator_message(message: Message):
                         file=message.reply_to_message.photo[-1].file_id
                     )
                     if image is None:
-                        raise Exception("Изображение не найдено")
+                        raise ImageNotFound
                     demotivator = await generate_demotivator(message.chat.id, image)
                     await message.reply_photo(
                         photo=BufferedInputFile(demotivator, filename="demotivator.jpg")
@@ -274,7 +282,7 @@ async def generate_demotivator_message(message: Message):
             )
             return
         except Exception as e:
-            logger.error(f"Ошибка при вызове h j d: {e!s}")
+            logger.error(f"Ошибка при вызове h j d: {type(e).__name__} - {e!s}")
             await message.reply(
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и ничего не вышло надемотивировать"
             )
@@ -291,7 +299,7 @@ async def generate_meme_message(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[3] == 1
+        and (await get_commands_settings(message.chat.id))["memes"] == 1
     ):
         try:
             await message.bot.send_chat_action(
@@ -320,9 +328,96 @@ async def generate_meme_message(message: Message):
             )
             return
         except Exception as e:
-            logger.error(f"Ошибка при вызове h j m: {e!s}")
+            logger.error(f"Ошибка при вызове h j m: {type(e).__name__} - {e!s}")
             await message.reply(
                 "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и ничего не вышло намемить"
+            )
+    else:
+        return
+
+
+@router.message(F.text.lower() == "h j nuke")
+@flags.rate_limit(10)
+async def generate_nuke_message(message: Message):
+    from utils.gifs import generate_nuke
+
+    if (
+        message.bot
+        and (message.chat.type == "group" or message.chat.type == "supergroup")
+        and (message.from_user is None or message.from_user.is_bot is False)
+        and (await get_commands_settings(message.chat.id))["nuke"] == 1
+    ):
+        try:
+            if message.reply_to_message and message.reply_to_message.photo:
+                await message.bot.send_chat_action(
+                    chat_id=message.chat.id, action="upload_video"
+                )
+                image = await message.bot.download(
+                    file=message.reply_to_message.photo[-1].file_id
+                )
+                if image is None:
+                    raise ImageNotFound
+                nuke = await generate_nuke(image)
+                await message.reply_animation(
+                    animation=BufferedInputFile(nuke, filename="nuke.gif")
+                )
+            else:
+                raise ImageNotFound
+        except TelegramBadRequest as e:
+            if "not enough rights" in str(e):
+                await handle_rights(message, "automatic", "demotivators")
+        except ImageNotFound:
+            await message.reply(
+                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Чтобы использовать команду, надо ответить на сообщение с картинкой"
+            )
+        except Exception as e:
+            logger.error(f"Ошибка при вызове h j nuke: {type(e).__name__} - {e!s}")
+            await message.reply(
+                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и ничего не вышло надемотивировать"
+            )
+    else:
+        return
+
+
+@router.message(F.text.lower() == "h j drown")
+@flags.rate_limit(10)
+async def generate_drown_message(message: Message):
+    from utils.images import generate_drown
+
+    if (
+        message.bot
+        and (message.chat.type == "group" or message.chat.type == "supergroup")
+        and (message.from_user is None or message.from_user.is_bot is False)
+        and (await get_commands_settings(message.chat.id))["drown"] == 1
+    ):
+        try:
+            if message.reply_to_message and message.reply_to_message.photo:
+                await message.bot.send_chat_action(
+                    chat_id=message.chat.id, action="upload_photo"
+                )
+                image = await message.bot.download(
+                    file=message.reply_to_message.photo[-1].file_id
+                )
+                if image is None:
+                    raise ImageNotFound
+                drown = await generate_drown(image)
+                await message.reply_photo(
+                    photo=BufferedInputFile(drown, filename="drown.png"),
+                    caption="this is the fuckin worst image ID i'vе ever seen (i рut it in water so you wouldn’t mistake it for a regular post)",
+                )
+            else:
+                raise ImageNotFound
+        except TelegramBadRequest as e:
+            if "not enough rights" in str(e):
+                await handle_rights(message, "automatic", "demotivators")
+        except ImageNotFound:
+            await message.reply(
+                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Чтобы использовать команду, надо ответить на сообщение с картинкой"
+            )
+        except Exception as e:
+            logger.error(f"Ошибка при вызове h j nuke: {type(e).__name__} - {e!s}")
+            await message.reply(
+                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и ничего не вышло надемотивировать"
             )
     else:
         return
@@ -339,7 +434,7 @@ async def generate_booru_message(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[3] == 1
+        and (await get_commands_settings(message.chat.id))["booru"] == 1
         and type(message.text) is str
     ):
         try:
@@ -400,7 +495,7 @@ async def generate_poll_message(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[4] == 1
+        and (await get_commands_settings(message.chat.id))["polls"] == 1
     ):
         try:
             await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
@@ -427,7 +522,7 @@ async def generate_poll_message(message: Message):
                 await handle_rights(message, "commands", "polls")
             else:
                 await message.reply(
-                    "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я не смог придумать опрос"
+                    "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я не могу придумать опрос"
                 )
         except NoSamples:
             await message.reply(
@@ -440,9 +535,9 @@ async def generate_poll_message(message: Message):
             )
             return
         except Exception as e:
-            logger.error(f"Ошибка при вызове h j p: {e!s}")
+            logger.error(f"Ошибка при вызове h j p: {type(e).__name__} - {e!s}")
             await message.reply(
-                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я не смог придумать опрос"
+                "<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Что-то пошло не так и я не могу придумать опрос"
             )
     else:
         return
@@ -550,7 +645,7 @@ async def generate_reply(message: Message):
         message.bot
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is None or message.from_user.is_bot is False)
-        and (await get_commands_settings(message.chat.id))[5] == 1
+        and (await get_commands_settings(message.chat.id))["hm"] == 1
     ):
         yn = random.randint(1, 9)
         if yn == 1:
@@ -558,7 +653,7 @@ async def generate_reply(message: Message):
         if yn == 2:
             await message.reply("Возможно в будущем! 🤔")
         if yn == 3:
-            await message.reply("Да, у меня есть уверенность 🙂")
+            await message.reply("Да, я уверены 🙂")
         if yn == 4:
             await message.reply("Это странный вопрос. Я не хочу отвечать")
         if yn == 5:
@@ -572,8 +667,8 @@ async def generate_reply(message: Message):
         if yn == 7:
             await message.reply("Спокойным волнам на реке понравилось. Всё сбудется")
         if yn == 8:
-            await message.answer_sticker(
-                sticker="CAACAgIAAxkBAAEpAsFp--224lYB9gthIp4I36sDAAHjH5cAAiWPAAKHTklKtLyM8h5_QgE7BA"
+            await message.reply_sticker(
+                "CAACAgIAAxkBAAEpAsFp--224lYB9gthIp4I36sDAAHjH5cAAiWPAAKHTklKtLyM8h5_QgE7BA"
             )
         if yn == 9:
             await message.reply("ДА ДАВАЙ УРА ДА УРААААААА")

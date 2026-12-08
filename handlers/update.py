@@ -8,8 +8,10 @@ import logging
 import os
 import shutil
 
+import aiofiles
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
+from aiogram.types import LinkPreviewOptions
 from pkld import pkld
 
 from database.requests import delete_group
@@ -22,27 +24,28 @@ def last_file():
     return open("CHANGELOG.md", "rt").readlines()
 
 
-def get_changes() -> str:
-    new_file = open("CHANGELOG.md", "rt").readlines()
+async def get_changes() -> str:
+    async with aiofiles.open("CHANGELOG.md", encoding="utf-8") as f:
+        new_file = await f.readlines()
 
-    d = difflib.Differ()
-    diffs = d.compare(last_file(), new_file)
+        d = difflib.Differ()
+        diffs = d.compare(last_file(), new_file)
 
-    s = ""
+        s = ""
 
-    for line in diffs:
-        code = line[:2]
-        if code == "+ ":
-            s += line[2:].strip() + "\n"
+        for line in diffs:
+            code = line[:2]
+            if code == "+ ":
+                s += line[2:].strip() + "\n"
 
-    last_file.clear()
-    last_file()
+        last_file.clear()
+        last_file()
 
-    return s.replace("\\n", "\n")
+        return s.replace("\\n", "\n")
 
 
 async def update_broadcast(bot: Bot) -> None:
-    changes = get_changes()
+    changes = await get_changes()
     if changes != "":
         chats = [
             int(n)
@@ -53,8 +56,10 @@ async def update_broadcast(bot: Bot) -> None:
             try:
                 await bot.send_message(
                     chat_id,
-                    text="Бот обновился!\nВот, что нового было добавлено или исправлено:\n\n"
-                    + changes,
+                    text="<b>Бот обновился! <tg-emoji emoji-id='5197442707751996058'>🆗</tg-emoji></b>\nВот, что нового было добавлено или исправлено:\n\n"
+                    + changes
+                    + """\n<i>Если вы видите это сообщение, то в вашем чате находится инстанс сообщества. Узнайте <a href="https://t.me/openglypa/7">больше</a> об этом и <a href="https://github.com/ugliestie/openglypa">поднимите свой</a>, чтобы ни от кого не зависеть.</i>""",
+                    link_preview_options=LinkPreviewOptions(is_disabled=True),
                 )
             except TelegramForbiddenError as e:
                 if "the group chat was deleted" in str(e):

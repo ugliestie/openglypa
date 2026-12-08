@@ -45,7 +45,7 @@ async def delete_group(group_id: int) -> None:
 
 async def get_commands_settings(
     group_id: int,
-) -> tuple[bool, bool, bool, bool, bool, bool, bool]:
+) -> dict[str, bool]:
     """Получение списка включенных/выключенных и выключенных команд
 
     Args:
@@ -55,7 +55,7 @@ async def get_commands_settings(
         GroupNotFound: группы нет в базе данных
 
     Returns:
-        tuple[bool, bool, bool, bool, bool, bool, bool]: список включенных/выключенных команд по типам text, topor, demotivators, memes, polls, hm, booru
+        dict[str, bool]: список включенных/выключенных команд
     """
     async with async_session() as session:
         group = await session.scalar(
@@ -65,20 +65,22 @@ async def get_commands_settings(
         if group is None:
             raise GroupNotFound
         else:
-            return (
-                group.text,
-                group.topor,
-                group.demotivators,
-                group.memes,
-                group.polls,
-                group.hm,
-                group.booru,
-            )
+            return {
+                "text": group.text,
+                "topor": group.topor,
+                "demotivators": group.demotivators,
+                "memes": group.memes,
+                "polls": group.polls,
+                "hm": group.hm,
+                "booru": group.booru,
+                "drown": group.drown,
+                "nuke": group.nuke,
+            }
 
 
 async def get_automatic_settings(
     group_id: int,
-) -> tuple[bool, bool, bool, bool, bool, bool, bool, bool]:
+) -> dict[str, bool]:
     """Получение списка включенных/выключенных автоматических генераций
 
     Args:
@@ -88,7 +90,7 @@ async def get_automatic_settings(
         GroupNotFound: группы нет в базе данных
 
     Returns:
-        tuple[bool, bool, bool, bool, bool, bool, bool]: список включенных/выключенных генераций по типам text, topor, demotivators, memes, polls, reactions, stickers, animations
+        dict[str, bool]: список включенных/выключенных генераций
     """
     async with async_session() as session:
         group = await session.scalar(
@@ -98,21 +100,21 @@ async def get_automatic_settings(
         if group is None:
             raise GroupNotFound
         else:
-            return (
-                group.text,
-                group.topor,
-                group.demotivators,
-                group.memes,
-                group.polls,
-                group.reactions,
-                group.stickers,
-                group.animations,
-            )
+            return {
+                "text": group.text,
+                "topor": group.topor,
+                "demotivators": group.demotivators,
+                "memes": group.memes,
+                "polls": group.polls,
+                "reactions": group.reactions,
+                "stickers": group.stickers,
+                "animations": group.animations,
+            }
 
 
 async def get_automatic_generations(
     group_id: int,
-) -> tuple[int, bool, bool, bool, bool, bool, bool, bool, bool]:
+) -> dict[str, int]:
     """Получение списка из значения лени и включенных/выключенных автоматических генераций
 
     Args:
@@ -122,7 +124,7 @@ async def get_automatic_generations(
         GroupNotFound: группы нет в базе данных
 
     Returns:
-        tuple[int, bool, bool, bool, bool, bool, bool, bool, bool]: список из лени в процентах и включенных/выключенных генераций по типам text, topor, demotivators, memes, polls, reactions, stickers, animations
+        dict[str, int]: словарь из лени в процентах и включенных/выключенных генераций
     """
     async with async_session() as session:
         group = await session.scalar(
@@ -132,17 +134,17 @@ async def get_automatic_generations(
         if group is None:
             raise GroupNotFound
         else:
-            return (
-                group.lazyness,
-                group.text,
-                group.topor,
-                group.demotivators,
-                group.memes,
-                group.polls,
-                group.reactions,
-                group.stickers,
-                group.animations,
-            )
+            return {
+                "lazyness": group.lazyness,
+                "text": group.text,
+                "topor": group.topor,
+                "demotivators": group.demotivators,
+                "memes": group.memes,
+                "polls": group.polls,
+                "reactions": group.reactions,
+                "stickers": group.stickers,
+                "animations": group.animations,
+            }
 
 
 async def set_setting(
@@ -186,6 +188,10 @@ async def set_setting(
                 group.memes = setting
             elif kind_setting == "polls":
                 group.polls = setting
+            elif type(group) is CommandsSettings and kind_setting == "drown":
+                group.drown = setting
+            elif type(group) is CommandsSettings and kind_setting == "nuke":
+                group.nuke = setting
             elif type(group) is AutomaticSettings and kind_setting == "reactions":
                 group.reactions = setting
             elif type(group) is AutomaticSettings and kind_setting == "stickers":

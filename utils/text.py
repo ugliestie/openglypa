@@ -140,7 +140,7 @@ async def generate_sentence(chat_id: int, size=0, chars_count=None, start=None) 
     """Функция, помогающая задавать условия для генерации выражения
 
     Args:
-            chat_id (_type_): id группового чата
+            chat_id (int): id группового чата
             size (int, optional): размер сообщения, задаваемое при наличии, по умолчанию 0, если 0 - до 100 слов, 1 - от двух до трёх, 2 - от четырёх до семи, 3 - от двух до семи, 4 - сообщение больше десяти слов.
             chars_count (int, optional): количество символов, задаваемое при наличии, около которого нужно создать выражение, по умолчанию None
             start (str, optional): начало выражения, задаваемое при наличии, которое надо продолжить, по умолчанию None
@@ -160,12 +160,12 @@ async def generate_sentence(chat_id: int, size=0, chars_count=None, start=None) 
     return message
 
 
-async def generate_sentences(chat_id, count, size=0) -> list[str]:
+async def generate_sentences(chat_id: int, count: int, size=0) -> list[str]:
     """Функция, помогающая задавать условия для генерации нескольких выражений сразу
 
     Args:
-            chat_id (_type_): id группового чата
-            count (_type_): количество выражений
+            chat_id (int): id группового чата
+            count (int): количество выражений
             size (int, optional): размер сообщения, задаваемое при наличии, по умолчанию 0, если 0 - до 100 слов, 1 - от двух до трёх, 2 - от четырёх до семи, 3 - от двух до семи, 4 - сообщение больше десяти слов.
 
     Returns:
@@ -177,3 +177,24 @@ async def generate_sentences(chat_id, count, size=0) -> list[str]:
         )
         for _ in range(count)
     ]
+
+
+async def generate_word(chat_id: int) -> str:
+    """Функция, возвращающая случайное слово из базы данных чата
+
+    Args:
+        chat_id (int): id группового чата
+
+    Returns:
+        str: слово
+    """
+    text_model = (await read_words(chat_id=chat_id))[-100:]
+
+    frames = []
+
+    for sample in text_model:
+        if len(sample) >= 4:
+            words = [s for s in sample.split() if len(s) >= 4]
+            frames.extend(words)
+
+    return choice(frames)

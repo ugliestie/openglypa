@@ -1,12 +1,17 @@
+import math
 import random
 import textwrap
 from io import BytesIO
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from utils.chat_data import *
-from utils.telethon_methods import get_chat_members_images
-from utils.text import generate_sentence, generate_sentences
+from utils.telethon_methods import (
+    get_chat_members_images,
+    get_chat_members_names,
+    get_chat_profile_picture,
+)
+from utils.text import generate_sentence, generate_sentences, generate_word
 
 
 # Для демотиваторов использовался код библиотеки simpledemotivators
@@ -99,7 +104,7 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
     Returns:
         bytes: готовый мем
     """
-    select = random.randint(1, 32)
+    select = random.randint(1, 40)
 
     if select == 1:
         img = Image.open("./utils/resources/templates/1.jpg")
@@ -196,7 +201,6 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
             )
             y_text += line_height
 
-        y_text = 650
         lines = textwrap.wrap(text[2], width=28)
         if len(lines) != 1:
             y_text = 685
@@ -589,14 +593,19 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         return byte_io.read()
 
     if select == 12:
-        img = Image.open("./utils/resources/templates/12.jpg")
+        img = Image.open("./utils/resources/templates/12.jpg").convert("RGBA")
 
-        img_paste_0 = (
-            Image.open(await random_image(chat_id=chat_id, bot=bot))
-            .convert("RGBA")
-            .resize((210, 53))
-        )
-        img.paste(img_paste_0, (146, 30))
+        pfp = await get_chat_profile_picture(chat_id=chat_id)
+
+        if pfp is None:
+            img_paste_0 = (
+                (await profile_photo_fallback(chat_id, bot))
+                .convert("RGBA")
+                .resize((107, 107))
+            )
+        else:
+            img_paste_0 = Image.open(pfp).convert("RGBA").resize((107, 107))
+        img.paste(circlefy(img_paste_0), (210, 6))
 
         img_paste_1 = (
             Image.open(await random_image(chat_id=chat_id, bot=bot))
@@ -662,9 +671,9 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img.paste(img_paste_9, (438, 579))
 
         byte_io = BytesIO()
-        byte_io.name = "image.jpg"
+        byte_io.name = "image.png"
 
-        img.save(byte_io, "JPEG")
+        img.save(byte_io, "PNG")
         byte_io.seek(0)
 
         return byte_io.read()
@@ -673,17 +682,22 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img = Image.open("./utils/resources/templates/13.jpg")
 
         drawer = ImageDraw.Draw(img)
-        font = ImageFont.truetype(
-            "./utils/resources/fonts/impact.ttf", 50, encoding="UTF-8"
-        )
-        image_width = img.size[0]
         text = await generate_sentence(chat_id=chat_id)
 
-        y_text = 20
-        line_width = font.getbbox(text)[2]
-        drawer.text(
-            (((image_width - line_width) / 2), y_text), text, fill="black", font=font
-        )
+        fontsize = 50
+
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+        while (
+            font.getbbox(text)[3] - font.getbbox(text)[1] > 105
+            or font.getlength(text) > 980
+        ):
+            fontsize -= 1
+            font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        drawer.text((500, 55), text, fill="black", font=font, anchor="mm")
 
         byte_io = BytesIO()
         byte_io.name = "image.jpg"
@@ -697,20 +711,19 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
         img = Image.open("./utils/resources/templates/14.png")
 
         drawer = ImageDraw.Draw(img)
-        font = ImageFont.truetype(
-            "./utils/resources/fonts/impact.ttf", 20, encoding="UTF-8"
-        )
-        image_width = img.size[0]
         text = await generate_sentence(chat_id=chat_id, size=1)
 
-        y_text = 55
-        line_width = font.getbbox(text)[2]
-        drawer.text(
-            (((image_width - line_width) / 2) + 58, y_text),
-            text,
-            fill="black",
-            font=font,
-        )
+        fontsize = 20
+
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+        while font.getlength(text) > 160:
+            fontsize -= 1
+            font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/impact.ttf", fontsize)
+
+        drawer.text((330, 70), text, fill="black", font=font, anchor="mm")
 
         byte_io = BytesIO()
         byte_io.name = "image.png"
@@ -1293,8 +1306,275 @@ async def generate_meme(chat_id: int, bot: Bot) -> bytes:  # ty: ignore[invalid-
 
         return byte_io.read()
 
+    if select == 33:
+        img = Image.open("./utils/resources/templates/33.jpg").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 3)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((169, 169))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((169, 169))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((169, 169))
+
+        img.paste(circlefy(img_paste_1), (54, 232), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (280, 232), mask=img_paste_2)
+        img.paste(circlefy(img_paste_3), (509, 232), mask=img_paste_3)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 34:
+        img = Image.open("./utils/resources/templates/34.jpg")
+
+        imgs = await get_chat_members_images(chat_id, 1)
+
+        img_paste = Image.open(imgs[0]).resize((383, 525))
+
+        img.paste(img_paste)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 35:
+        img = Image.open("./utils/resources/templates/35.jpg")
+        img_paste = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((1100, 786))
+        )
+
+        img.paste(img_paste, (0, 294))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 36:
+        img = Image.open("./utils/resources/templates/36.jpg")
+        img_paste_1 = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((490, 286))
+        )
+        img_paste_2 = (
+            Image.open(await random_image(chat_id=chat_id, bot=bot))
+            .convert("RGBA")
+            .resize((490, 286))
+        )
+
+        img.paste(img_paste_1, (92, 320))
+        img.paste(img_paste_2, (665, 320))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 37:
+        img = Image.open("./utils/resources/templates/37.jpg")
+
+        drawer = ImageDraw.Draw(img)
+        image_width = img.size[0]
+        text = (
+            "Nooo don't kill yourself your so " + await generate_word(chat_id) + " aha"
+        )
+
+        img_fraction = 0.9
+        fontsize = 1
+
+        font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+        while font.getlength(text) < img_fraction * image_width:
+            fontsize += 1
+            font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+
+        fontsize -= 1
+        font = ImageFont.truetype("./utils/resources/fonts/nimbus.ttf", fontsize)
+
+        y_text = 632
+        line_width = font.getbbox(text)[2]
+        drawer.text(
+            (((image_width - line_width) / 2), y_text), text, fill="white", font=font
+        )
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 38:
+        img = Image.open("./utils/resources/templates/38.png").convert("RGBA")
+
+        imgs = await get_chat_members_images(chat_id, 7)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((94, 94))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((94, 94))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((94, 94))
+
+        img_paste_4 = Image.open(imgs[3]).convert("RGBA").resize((94, 94))
+
+        img_paste_5 = Image.open(imgs[4]).convert("RGBA").resize((94, 94))
+
+        img_paste_6 = Image.open(imgs[5]).convert("RGBA").resize((94, 94))
+
+        img_paste_7 = Image.open(imgs[6]).convert("RGBA").resize((94, 94))
+
+        img.paste(circlefy(img_paste_1), (24, 11), mask=img_paste_1)
+        img.paste(circlefy(img_paste_2), (24, 128), mask=img_paste_2)
+        img.paste(circlefy(img_paste_3), (24, 244), mask=img_paste_3)
+        img.paste(circlefy(img_paste_4), (24, 360), mask=img_paste_4)
+        img.paste(circlefy(img_paste_5), (24, 476), mask=img_paste_5)
+        img.paste(circlefy(img_paste_6), (24, 592), mask=img_paste_6)
+        img.paste(circlefy(img_paste_7), (24, 708), mask=img_paste_7)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 39:
+        img = Image.open("./utils/resources/templates/39.jpg").convert("RGBA")
+
+        pfp = await get_chat_profile_picture(chat_id=chat_id)
+
+        if pfp is None:
+            img_paste_0 = (
+                (await profile_photo_fallback(chat_id, bot))
+                .convert("RGBA")
+                .resize((107, 107))
+            )
+        else:
+            img_paste_0 = Image.open(pfp).convert("RGBA").resize((107, 107))
+        img.paste(circlefy(img_paste_0), (210, 6))
+
+        imgs = await get_chat_members_images(chat_id, 8)
+
+        img_paste_1 = Image.open(imgs[0]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_1), (25, 116))
+
+        img_paste_2 = Image.open(imgs[1]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_2), (201, 116))
+
+        img_paste_3 = Image.open(imgs[2]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_3), (385, 116))
+
+        img_paste_4 = Image.open(imgs[3]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_4), (575, 116))
+
+        img_paste_5 = Image.open(imgs[4]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_5), (25, 312))
+
+        img_paste_6 = Image.open(imgs[5]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_6), (201, 312))
+
+        img_paste_7 = Image.open(imgs[6]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_7), (385, 312))
+
+        img_paste_8 = Image.open(imgs[7]).convert("RGBA").resize((97, 97))
+        img.paste(circlefy(img_paste_8), (575, 312))
+
+        byte_io = BytesIO()
+        byte_io.name = "image.png"
+
+        img.save(byte_io, "PNG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+    if select == 40:
+        img = Image.open("./utils/resources/templates/40.jpg")
+        user = (await get_chat_members_names(chat_id, 1))[0]
+
+        font = ImageFont.truetype(
+            "./utils/resources/fonts/roboto.ttf", 22, encoding="UTF-8"
+        )
+
+        text_size = font.getbbox(user)
+        bubble = Image.new("RGBA", (int(text_size[2] + 50), int(text_size[3] + 50)))
+        drawer = ImageDraw.Draw(bubble)
+        drawer.rounded_rectangle(
+            ((0, 0), (int(text_size[2] + 50), int(text_size[3] + 50))),
+            int((text_size[3] + 50) / 2),
+            fill="#262626",
+        )
+
+        (W, H) = bubble.size
+
+        drawer.text((W / 2, H / 2), user, fill="white", font=font, anchor="mm")
+
+        img.paste(bubble, (100, 661), bubble)
+
+        byte_io = BytesIO()
+        byte_io.name = "image.jpg"
+
+        img.save(byte_io, "JPEG")
+        byte_io.seek(0)
+
+        return byte_io.read()
+
+
+async def profile_photo_fallback(chat_id: int, bot: Bot) -> Image.Image:
+    """Сгенерировать аватарку для чата, у которого нет собственной
+
+    Args:
+        chat_id (int): id чата
+        bot (Bot): инстанс бота
+
+    Returns:
+        Image.Image: аватарка из фона и первых букв первых двух слов чата
+    """
+    letters = [
+        sample[0].upper()
+        for sample in (await bot.get_chat(chat_id)).title.split()[:2]  # ty: ignore[missing-union-attribute]
+    ]
+    title = "".join(letters)
+
+    W, H = (300, 300)
+
+    font = ImageFont.truetype(
+        font="./utils/resources/fonts/roboto.ttf", size=120, encoding="UTF-8"
+    )
+
+    im = Image.new("RGBA", (W, H), "#ee9eb3")
+    draw = ImageDraw.Draw(im)
+    draw.text((W / 2, H / 2), title, font=font, anchor="mm")
+    return im
+
 
 def circlefy(image: Image.Image) -> Image.Image:
+    """Обрезать изображение в круг с прозрачным фоном
+
+    Args:
+        image (Image.Image): изображение
+
+    Returns:
+        Image.Image: обрезанное изображение
+    """
     (width, _height) = image.size
 
     mask = Image.new(mode="L", size=(width, width), color=0)
@@ -1302,3 +1582,41 @@ def circlefy(image: Image.Image) -> Image.Image:
     draw.circle(xy=(width / 2, width / 2), radius=width / 2, fill=255)
     image.putalpha(mask)
     return image
+
+
+async def generate_drown(image: BinaryIO) -> bytes:
+    """Утопить изображение
+
+    Args:
+        image (BinaryIO): изображение
+
+    Returns:
+        bytes: утопленное изображением
+    """
+
+    im = Image.open(image)
+    image_width, image_height = im.size
+
+    drown = ImageOps.fit(
+        Image.open("./utils/resources/templates/drown.png"), (image_width, image_height)
+    )
+
+    # Искривление адаптировано с
+    # https://github.com/noelleleigh/glitch_me/blob/master/glitch_me/effects.py
+
+    for ypos in range(im.size[1]):
+        box = (0, ypos, im.size[0], ypos + 1)
+        line = im.crop(box)
+        offset = int(25 * math.sin(2 * math.pi * (ypos / im.size[1])))
+        line = ImageChops.offset(line, offset, 0)
+        im.paste(line, box=box)
+
+    im.paste(drown, drown)
+
+    byte_io = BytesIO()
+    byte_io.name = "image.png"
+
+    im.save(byte_io, "PNG")
+    byte_io.seek(0)
+
+    return byte_io.read()

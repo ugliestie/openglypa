@@ -1,4 +1,5 @@
 import os
+import re
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
@@ -43,7 +44,7 @@ async def process_callback_generate_lazyness(
     ):
         await callback.message.edit_text(
             text="🥱 Управление ленью бота\n"
-            f"На данный момент бот ленится писать в {(await get_automatic_generations(callback.message.chat.id))[0]}% случаев\n"
+            f"На данный момент бот ленится писать в {(await get_automatic_generations(callback.message.chat.id))['lazyness']}% случаев\n"
             "Ответьте значением от 0 до 100 чтобы изменить лень бота в процентах\n",
             reply_markup=kb_settings_generate_lazyness(),
         )
@@ -107,91 +108,29 @@ async def process_callback_generate_types(callback: CallbackQuery):
         and callback.from_user.id == callback.message.reply_to_message.from_user.id
     ):
         if type(callback.data) is str:
-            if callback.data.startswith("type_commands"):
+            select: re.Match[str] = re.search(r"type_(\w+)_(\w+)", callback.data)  # ty: ignore[invalid-assignment]
+            type_setting: str = select.group(1)
+            kind_setting: str = select.group(2)
+            if type_setting == "commands":
                 setting = await get_commands_settings(callback.message.chat.id)
-                if callback.data == "type_commands_text":
-                    await set_setting(
-                        "commands", "text", not (setting[0]), callback.message.chat.id
-                    )
-                elif callback.data == "type_commands_topor":
-                    await set_setting(
-                        "commands", "topor", not (setting[1]), callback.message.chat.id
-                    )
-                elif callback.data == "type_commands_demotivators":
-                    await set_setting(
-                        "commands",
-                        "demotivators",
-                        not (setting[2]),
-                        callback.message.chat.id,
-                    )
-                elif callback.data == "type_commands_memes":
-                    await set_setting(
-                        "commands", "memes", not (setting[3]), callback.message.chat.id
-                    )
-                elif callback.data == "type_commands_polls":
-                    await set_setting(
-                        "commands", "polls", not (setting[4]), callback.message.chat.id
-                    )
-                elif callback.data == "type_commands_hm":
-                    await set_setting(
-                        "commands", "hm", not (setting[5]), callback.message.chat.id
-                    )
-                elif callback.data == "type_commands_booru":
-                    await set_setting(
-                        "commands", "booru", not (setting[6]), callback.message.chat.id
-                    )
+            elif type_setting == "automatic":
+                setting = await get_automatic_settings(callback.message.chat.id)
+
+            await set_setting(
+                type_setting,
+                kind_setting,
+                not (setting[kind_setting]),
+                callback.message.chat.id,
+            )
+
+            if type_setting == "commands":
                 await callback.message.edit_text(
                     text="⚙️ Настройки типов контента, который присылает бот с помощью команд",
                     reply_markup=kb_settings_generate_types_commands(
                         await get_commands_settings(callback.message.chat.id)
                     ),
                 )
-            elif callback.data.startswith("type_automatic"):
-                setting = await get_automatic_settings(callback.message.chat.id)
-                if callback.data == "type_automatic_text":
-                    await set_setting(
-                        "automatic", "text", not (setting[0]), callback.message.chat.id
-                    )
-                elif callback.data == "type_automatic_topor":
-                    await set_setting(
-                        "automatic", "topor", not (setting[1]), callback.message.chat.id
-                    )
-                elif callback.data == "type_automatic_demotivators":
-                    await set_setting(
-                        "automatic",
-                        "demotivators",
-                        not (setting[2]),
-                        callback.message.chat.id,
-                    )
-                elif callback.data == "type_automatic_memes":
-                    await set_setting(
-                        "automatic", "memes", not (setting[3]), callback.message.chat.id
-                    )
-                elif callback.data == "type_automatic_polls":
-                    await set_setting(
-                        "automatic", "polls", not (setting[4]), callback.message.chat.id
-                    )
-                elif callback.data == "type_automatic_reactions":
-                    await set_setting(
-                        "automatic",
-                        "reactions",
-                        not (setting[5]),
-                        callback.message.chat.id,
-                    )
-                elif callback.data == "type_automatic_stickers":
-                    await set_setting(
-                        "automatic",
-                        "stickers",
-                        not (setting[6]),
-                        callback.message.chat.id,
-                    )
-                elif callback.data == "type_automatic_animations":
-                    await set_setting(
-                        "automatic",
-                        "animations",
-                        not (setting[7]),
-                        callback.message.chat.id,
-                    )
+            elif type_setting == "automatic":
                 await callback.message.edit_text(
                     text="⚙️ Настройки типов контента, который присылает бот автоматически",
                     reply_markup=kb_settings_generate_types_automatic(

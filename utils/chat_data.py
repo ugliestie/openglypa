@@ -147,7 +147,7 @@ async def write_stickers(chat_id: int, file_id: str):
         try:
             if file_id not in await read_stickers(chat_id):
                 await f.write(file_id + ",")
-        except:
+        except NoSamples:
             await f.write(file_id + ",")
 
 
@@ -164,7 +164,7 @@ async def write_animations(chat_id: int, file_id: str) -> None:
         try:
             if file_id not in await read_animations(chat_id):
                 await f.write(file_id + ",")
-        except:
+        except NoSamples:
             await f.write(file_id + ",")
 
 
