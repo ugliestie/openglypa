@@ -30,11 +30,21 @@ class ThrottlingMiddleware(BaseMiddleware):
 
             # если чат уже есть в кэше — игнорируем его сообщение
             if chat_id in self.cache:
-                last = self.cache.get(
+                last: float = self.cache.get(
                     chat_id
-                )  # получаем время, когда было первое сообщениев чате, положенное в кеш и не истёкшее
+                )  # получаем время, когда было первое сообщениев чате, положенное в кеш и не истёкшее  # ty: ignore[invalid-assignment]
+                # https://ru.stackoverflow.com/a/1413836
+                sec_token = lambda age_to: (
+                    (age_to in range(5, 20))
+                    and "секунд"
+                    or (1 in (age_to, (diglast := age_to % 10)))
+                    and "секунду"
+                    or ({age_to, diglast} & {2, 3, 4})
+                    and "секунды"
+                )
+                sec = ceil(self.time_limit - (now - last))
                 await event.reply(
-                    f"<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Я устаю!\nПопробуй снова через {ceil(self.time_limit - (now - last))} секунд."
+                    f"<tg-emoji emoji-id='5197389312718575425'>😪</tg-emoji> Я устаю!\nПопробуй снова через {sec} {sec_token(sec)}."
                 )
                 return
             self.cache[chat_id] = now  # если в кэше нет чатов, добавить в него

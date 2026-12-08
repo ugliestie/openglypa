@@ -17,7 +17,8 @@ async def generate_nuke(image: BinaryIO) -> bytes:
 
     image_width, image_height = (457, 498)
 
-    background = ImageOps.cover(Image.open(image), (image_width, image_height))
+    background = ImageOps.fit(Image.open(image), (image_width, image_height))
+    background.show()
 
     frames = []
     for idx, frame in enumerate(ImageSequence.Iterator(gif)):
