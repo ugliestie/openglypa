@@ -16,7 +16,7 @@ router = Router()
 link_pattern = re.compile(
     r"http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*(),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
 )
-commands_pattern = re.compile(r"h j [a-z] [a-z]+|h j [a-z] \d+\Z")
+commands_pattern = re.compile(r"h j [a-z]+ ?(?:([a-z]+)|(\d+))?")
 
 
 class CantDownloadFileException(Exception):
