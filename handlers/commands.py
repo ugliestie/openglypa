@@ -8,6 +8,7 @@ from aiogram.types import (
     BufferedInputFile,
     LinkPreviewOptions,
     Message,
+    User,
 )
 from aiogram.utils.chat_member import ADMINS
 
@@ -572,8 +573,12 @@ async def cmd_delete(message: Message):
         and (message.chat.type == "group" or message.chat.type == "supergroup")
         and (message.from_user is not None and message.from_user.is_bot is False)
         and type(message.reply_to_message) is Message
+        and type(message.reply_to_message.from_user) is User
     ):
-        if await is_message_admin(message, message.from_user.id):
+        if (
+            message.from_user.id == message.reply_to_message.from_user.id
+            or await is_message_admin(message, message.from_user.id)
+        ):
             if message.reply_to_message.photo:
                 await delete_image(
                     message.reply_to_message.photo[-1].file_id, message.chat.id
@@ -591,7 +596,7 @@ async def cmd_delete(message: Message):
                 await message.reply("Гифка удалена из базы данных бота")
         else:
             await message.reply(
-                "У вас недостаточно прав в чате, чтобы вызывать эту команду"
+                "Не могу удалить это, так как либо вы не отправляли это и вы не админ"
             )
     else:
         return
